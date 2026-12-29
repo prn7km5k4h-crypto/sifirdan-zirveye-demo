@@ -1,209 +1,170 @@
 <!doctype html>
 <html lang="tr">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#172b24"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Sıfırdan Zirveye"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.svg"><title>Sıfırdan Zirveye — Mahalle Demo</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#101923"><title>Sıfırdan Zirveye | Şehir Prototipi 02</title>
 <style>
-:root{--bg:#172b24;--panel:#20382e;--cream:#fff2d3;--gold:#ffc857;--green:#8bd17c;--muted:#b9c8b8}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(#14251f,#203a2e);color:var(--cream);font-family:system-ui,-apple-system,sans-serif;min-height:100vh;touch-action:manipulation}
-.app{max-width:520px;margin:auto;min-height:100vh;padding:12px 12px 22px;display:flex;flex-direction:column;gap:10px}
-header{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.brand{font-weight:900;letter-spacing:.4px;font-size:18px}.sub{font-size:11px;color:var(--muted)}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.stat{background:#294638;border:1px solid #41614d;border-radius:13px;padding:8px;text-align:center}.stat small{display:block;color:var(--muted);font-size:10px}.stat b{font-size:15px;color:#ffe09a}
-.scene{height:min(57vh,520px);min-height:340px;position:relative;overflow:hidden;border-radius:20px;border:2px solid #56765b;background:#9ed4db;box-shadow:0 12px 35px #0005}.scene canvas{display:block;width:100%;height:100%;touch-action:none}.move-pad{position:absolute;z-index:8;left:12px;bottom:12px;display:flex;gap:7px}.move-pad button{width:46px;height:46px;padding:0;border-radius:50%;background:#17352bd9;color:#fff;border:1px solid #d5e7c5;font-size:20px;box-shadow:none}.scene-hint{position:absolute;right:9px;top:9px;z-index:8;background:#172b24d9;padding:7px 9px;border-radius:9px;font-size:10px}
-.sun{position:absolute;right:22px;top:18px;width:43px;height:43px;background:#ffe28a;border-radius:50%;box-shadow:0 0 35px #fff2a6}
-.cloud{position:absolute;top:34px;left:25px;font-size:26px;opacity:.8}
-.ground{position:absolute;bottom:0;left:0;right:0;height:64%;background:#87ad70;clip-path:polygon(0 12%,100% 0,100% 100%,0 100%)}
-.road{position:absolute;left:-12%;top:58%;width:125%;height:23%;background:#777d75;transform:rotate(-9deg);border-top:5px solid #b9b5a2;border-bottom:5px solid #b9b5a2}
-.road:after{content:"";position:absolute;top:50%;left:0;right:0;border-top:3px dashed #eee1ae}
-.shop{position:absolute;width:31%;height:24%;border:3px solid #754b32;border-radius:7px 7px 4px 4px;box-shadow:0 7px 0 #0002;cursor:pointer}
-.shop .roof{position:absolute;left:-7px;right:-7px;top:-18px;height:22px;background:repeating-linear-gradient(90deg,#d94e3f 0 17px,#fff0d8 17px 34px);border:2px solid #754b32;border-radius:5px}
-.shop .front{position:absolute;inset:18px 0 0;background:#f4d79b;display:flex;align-items:center;justify-content:center;color:#523722;font-weight:900;font-size:clamp(10px,2.6vw,14px);text-align:center}
-.shop .door{position:absolute;right:8%;bottom:0;width:22%;height:55%;background:#76513b;border:2px solid #fff0c7;border-bottom:0}
-#lemon{left:7%;top:29%;background:#e5a92d}
-#market{right:7%;top:21%;background:#5c9d6b}
-#barber{left:35%;top:4%;background:#d4a0a0}
-#cafe{right:8%;bottom:8%;background:#bd8051}
-.character{position:absolute;z-index:5;width:35px;height:58px;transition:left .9s linear,top .9s linear;filter:drop-shadow(0 3px 2px #0004)}
-.head{position:absolute;left:8px;top:0;width:20px;height:20px;border-radius:50%;background:#d99b6c;border:2px solid #6b4532}
-.body{position:absolute;left:5px;top:18px;width:26px;height:28px;border-radius:9px 9px 5px 5px;background:var(--shirt,#e45b49);border:2px solid #493d36}
-.legs{position:absolute;left:8px;top:43px;width:7px;height:14px;background:#334052;box-shadow:12px 0 #334052}
-.bubble{position:absolute;z-index:9;max-width:165px;background:#fffdf4;color:#273329;border:2px solid #3d5140;border-radius:12px;padding:6px 8px;font-size:11px;font-weight:750;box-shadow:0 3px 0 #0002;pointer-events:none;animation:pop .18s ease-out}
-.bubble:after{content:"";position:absolute;bottom:-8px;left:18px;border-width:8px 7px 0;border-style:solid;border-color:#fffdf4 transparent transparent}
-@keyframes pop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
-.scene-label{position:absolute;left:9px;bottom:8px;z-index:8;background:#172b24c9;padding:5px 8px;border-radius:9px;font-size:10px}
-.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-button{border:0;border-radius:13px;padding:12px 10px;font-weight:850;font-size:13px;color:#203329;background:var(--gold);box-shadow:0 3px 0 #b37c25;cursor:pointer}
-button.secondary{background:#dce8d4;box-shadow:0 3px 0 #8ca58a}button:active{transform:translateY(2px);box-shadow:none}
-.panel{background:#20382e;border:1px solid #41614d;border-radius:16px;padding:11px}
-.panel h3{margin:0 0 7px;font-size:14px}.muted{color:var(--muted);font-size:11px;line-height:1.45}
-.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.feed{max-height:92px;overflow:auto;font-size:11px;color:#d6e2d2;line-height:1.55}
-.nav{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.nav button{padding:10px 4px;font-size:11px}
-.overlay{display:none;position:fixed;inset:0;background:#07130fbb;z-index:20;align-items:end;justify-content:center;padding:12px}.modal{width:min(100%,490px);background:#20382e;border:1px solid #6b8d6e;border-radius:20px;padding:16px;box-shadow:0 10px 40px #0008}.modal h2{margin:0 0 5px}.modal p{font-size:13px;color:#d0ddcc}.modal .row{margin-top:12px}
-footer{text-align:center;color:#a8b8a7;font-size:10px;padding:2px}
+:root{--glass:rgba(10,19,27,.82);--line:#ffffff25;--mint:#a9efbd;--gold:#ffd98b}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#111c25;color:#fff;font-family:Inter,system-ui,-apple-system,sans-serif;touch-action:none}
+#world{position:fixed;inset:0}canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none}
+.glass{background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(10px);box-shadow:0 8px 28px #0004;border-radius:13px}
+#logo{position:absolute;top:12px;left:12px;padding:9px 12px;font-size:11px;font-weight:950;letter-spacing:.13em}
+#logo b{color:var(--mint)}#moneybox{position:absolute;right:12px;top:12px;padding:9px 13px;text-align:right;min-width:125px}
+#cash{font-size:22px;font-weight:950;color:var(--mint);font-variant-numeric:tabular-nums}#day{font-size:10px;color:#b8c6cf;letter-spacing:.08em}
+#mission{position:absolute;top:12px;left:50%;transform:translateX(-50%);padding:10px 14px;text-align:center;max-width:48vw;font-size:12px;color:#f6e6bd}
+#subline{font-size:10px;color:#aebdc6;margin-top:3px}
+#toast{position:absolute;top:22%;left:50%;transform:translateX(-50%);padding:10px 15px;display:none;font-size:13px;white-space:nowrap}
+#prompt{position:absolute;bottom:18%;left:50%;transform:translateX(-50%);padding:9px 13px;display:none;font-size:12px;white-space:nowrap}
+#stick{position:absolute;left:20px;bottom:20px;width:132px;height:132px;border:1px solid #ffffff45;border-radius:50%;background:#dce9f018;pointer-events:auto;touch-action:none}
+#nub{position:absolute;left:40px;top:40px;width:50px;height:50px;border-radius:50%;background:#e9f4fa60;border:1px solid #ffffff80}
+.ctrl{position:absolute;pointer-events:auto;touch-action:manipulation;border:1px solid #ffffff70;background:#142632b8;color:#fff;font-weight:850}
+#run{right:108px;bottom:31px;width:58px;height:58px;border-radius:50%;font-size:10px}
+#act{right:20px;bottom:24px;width:78px;height:78px;border-radius:50%;font-size:12px;background:#a9efbd;color:#10241a;border:0}
+#camerahelp{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);font-size:9px;color:#d3dce1;text-shadow:0 1px 3px #000;white-space:nowrap}
+#panel{position:fixed;inset:0;background:#06111bcc;display:none;align-items:center;justify-content:center;padding:16px;pointer-events:auto}
+#dialog{width:min(430px,95vw);padding:20px}.eyebrow{font-size:10px;letter-spacing:.2em;color:#a9c1cf;font-weight:900}
+#dialog h2{font-size:23px;margin:7px 0}#dialog p{font-size:13px;color:#c3d0d8;line-height:1.5;margin:7px 0 15px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-top:1px solid #ffffff1d;font-size:13px}
+.item small{display:block;color:#aebdc6;margin-top:3px}.buy{border:0;border-radius:9px;padding:9px 12px;background:var(--mint);color:#10241a;font-weight:900}
+#close{margin-top:13px;width:100%;padding:11px;border:1px solid #ffffff38;border-radius:9px;background:#ffffff10;color:white}
+#intro{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(180deg,#07131b9c,#07131beF);pointer-events:auto;text-align:center}
+#introbox{width:min(480px,95vw);padding:25px}.tag{font-size:10px;letter-spacing:.22em;color:#a9c1cf;font-weight:900}
+#intro h1{font-size:clamp(32px,7vw,52px);line-height:.95;margin:13px 0}#intro h1 span{color:var(--mint)}
+#intro p{color:#c4d0d7;font-size:13px;line-height:1.55}#enter{border:0;border-radius:11px;background:var(--mint);color:#10241a;font-weight:950;padding:14px 24px;margin-top:9px}
+@media(orientation:portrait){#mission{top:65px;max-width:70vw}#camerahelp{bottom:4px}#stick{width:116px;height:116px}#nub{left:34px;top:34px}}
 </style></head>
-<body><main class="app">
-<header><div><div class="brand">🍋 SIFIRDAN ZİRVEYE</div><div class="sub">3D mahalle simülasyonu · Sürüm 0.3</div></div><button class="secondary" id="soundBtn">🔊 Ses: Kapalı</button></header>
-<section class="stats"><div class="stat"><small>💰 KASA</small><b id="cash">₺1.000</b></div><div class="stat"><small>🏪 İŞLETME</small><b id="business">Limoncu</b></div><div class="stat"><small>🛍️ SATIŞ</small><b id="sales">0</b></div></section>
-<section class="scene" id="scene" aria-label="3 boyutlu mahalle">
-<div class="scene-hint" id="sceneHint">3D MAHALLE · Dükkâna dokun</div>
-<div class="move-pad"><button id="upBtn" aria-label="İleri">↑</button><button id="leftBtn" aria-label="Sol">←</button><button id="downBtn" aria-label="Geri">↓</button><button id="rightBtn" aria-label="Sağ">→</button></div>
-</section>
-<div class="actions"><button id="sell">🍋 Limonata sat · +₺100</button><button class="secondary" id="upgrade">🧃 Tezgâhı geliştir · ₺500</button></div>
-<section class="panel"><div class="row"><h3>💬 Mahallede bugün</h3><span class="muted" id="day">1. gün</span></div><div class="feed" id="feed">Esnaf: “Buyur abi, buz gibi limonata!”<br>Müşteri: “Fiyatı da buz gibi mi?”</div></section>
-<div class="nav"><button class="secondary" id="mapBtn">🗺️ Mahalle</button><button class="secondary" id="tradeBtn">🤝 Alışveriş</button><button class="secondary" id="goalBtn">🏆 Hedefler</button></div>
-<footer>İnternetsiz prototip · İlerleme bu tarayıcıda saklanır</footer>
-</main>
-<div class="overlay" id="overlay"><div class="modal"><h2 id="modalTitle">Mahalle</h2><p id="modalText"></p><div class="row"><button class="secondary" id="close">Kapat</button><button id="modalAction">Tamam</button></div></div></div>
-<script>
-(()=> {
-const $=id=>document.getElementById(id);
-let state={cash:1000,sales:0,day:1,level:0,feed:[],last:Date.now()};
-try{state={...state,...JSON.parse(localStorage.getItem('sz-save')||'{}')}}catch(e){}
-const shops={Limoncu:{cost:0,desc:'Senin dükkânın. Limonata satıp sermaye biriktir.',line:'Esnaf: “Limon taze, muhabbet bedava… limonata ücretli!”'},Bakkal:{cost:350,desc:'Bakkaldan bardak ve şeker al. Mahallede veresiye defteri de var!',line:'Bakkal: “Veresiye defteri doldu, sayfayı mı büyütsek?”'},Berber:{cost:180,desc:'Berberden bakım hizmeti al. Esnafın dili de makası da keskin.',line:'Berber: “Abi saçtan alayım mı, dertten mi?”'},Kafe:{cost:220,desc:'Kafede soluklan, mahalle dedikodularını dinle.',line:'Kafeci: “Kahve sade, hesap biraz karışık.”'}};
-let chars=[];
-let audioCtx=null, musicTimer=null, musicOn=false, musicStep=0;
-function audioReady(){
-  const AC=window.AudioContext||window.webkitAudioContext;
-  if(!AC)return false;
-  if(!audioCtx)audioCtx=new AC();
-  if(audioCtx.state==='suspended')audioCtx.resume();
-  return true;
-}
-function tone(freq,duration,when=0,type='sine',volume=.035){
-  if(!audioCtx)return;
-  const osc=audioCtx.createOscillator(), gain=audioCtx.createGain();
-  osc.type=type;osc.frequency.setValueAtTime(freq,audioCtx.currentTime+when);
-  gain.gain.setValueAtTime(.0001,audioCtx.currentTime+when);
-  gain.gain.exponentialRampToValueAtTime(volume,audioCtx.currentTime+when+.035);
-  gain.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+when+duration);
-  osc.connect(gain);gain.connect(audioCtx.destination);
-  osc.start(audioCtx.currentTime+when);osc.stop(audioCtx.currentTime+when+duration+.04);
-}
-function saleSound(){
-  if(!audioReady())return;
-  tone(660,.22,0,'sine',.045);tone(880,.28,.10,'sine',.04);tone(1108,.34,.20,'sine',.035);
-}
-const melody=[261.63,329.63,392,329.63,293.66,349.23,440,349.23,220,261.63,329.63,261.63,246.94,293.66,369.99,293.66];
-function musicTick(){
-  if(!musicOn||!audioReady())return;
-  const f=melody[musicStep%melody.length];
-  tone(f,1.25,0,'sine',.012);
-  if(musicStep%4===0){tone(f/2,2,0,'sine',.009);tone(f*1.5,1.5,.08,'sine',.006)}
-  musicStep++;
-}
-function setMusic(on){
-  musicOn=on;
-  if(on){audioReady();musicTick();if(musicTimer)clearInterval(musicTimer);musicTimer=setInterval(musicTick,1250);$('soundBtn').textContent='🎵 Müzik: Açık'}
-  else{if(musicTimer)clearInterval(musicTimer);musicTimer=null;$('soundBtn').textContent='🔇 Müzik: Kapalı'}
-}
-function save(){localStorage.setItem('sz-save',JSON.stringify(state))}
-function money(n){return '₺'+Math.floor(n).toLocaleString('tr-TR')}
-function log(s){state.feed.unshift(s);state.feed=state.feed.slice(0,9);$('feed').innerHTML=state.feed.map(x=>'• '+x).join('<br>');save()}
-function render(){$('cash').textContent=money(state.cash);$('sales').textContent=state.sales;$('day').textContent=state.day+'. gün';$('business').textContent=['Limoncu','Soğuk içim','Bakkal','Berber','Market'][Math.min(state.level,4)];$('upgrade').textContent=state.level===0?'🧃 Tezgâhı geliştir · ₺500':state.level===1?'🏪 Yeni dükkân aç · ₺1.200':'🏬 İşletmeyi büyüt · ₺2.000';$('feed').innerHTML=state.feed.map(x=>'• '+x).join('<br>')||'Mahalle yeni güne hazırlanıyor.'}
-function bubble(el,msg){let b=document.createElement('div');b.className='bubble';b.textContent=msg;let r=el.getBoundingClientRect(),s=$('scene').getBoundingClientRect();b.style.left=Math.max(3,Math.min(s.width-170,r.left-s.left-55))+'px';b.style.top=Math.max(3,r.top-s.top-34)+'px';$('scene').appendChild(b);setTimeout(()=>b.remove(),2600)}
-function sell(){let earn=100+state.level*45;state.cash+=earn;state.sales++;state.day+=state.sales%4===0?1:0;saleSound();log('Satış tamam! +'+money(earn)+' kasaya girdi.');let c=chars[Math.floor(Math.random()*chars.length)];if(c){bubble(c.el,['Müşteri: “Oh, içim açıldı!”','Esnaf: “Bereket versin, sıradaki gelsin!”','Müşteri: “Bir tane daha alayım, evdekiler de nasiplensin.”'][Math.floor(Math.random()*3)])}render()}
-$('sell').onclick=sell;
-$('upgrade').onclick=()=>{let cost=[500,1200,2000][Math.min(state.level,2)];if(state.cash<cost){log('Esnaf: “Önce kasayı dolduralım patron!”');return}state.cash-=cost;state.level++;log('Hayırlı olsun! İşletmen büyüdü. Yeni kazanç: '+money(100+state.level*45)+' / satış.');render()};
-function openModal(title,txt,actionText,fn){$('modalTitle').textContent=title;$('modalText').textContent=txt;$('modalAction').textContent=actionText;$('modalAction').onclick=()=>{fn&&fn();$('overlay').style.display='none'};$('overlay').style.display='flex'}
-$('close').onclick=()=>$('overlay').style.display='none';
-window.openShop3D=(n)=>{let s=shops[n];openModal('🏪 '+n,s.desc,n==='Limoncu'?'Satış yap':'Alışveriş yap',()=>{if(n==='Limoncu')sell();else{let c=s.cost;if(state.cash<c){log(n+': “Patron, kasada para yok galiba.”');return}state.cash-=c;log(n+' işletmesinden alışveriş yaptın. -'+money(c));render()}})};
-$('tradeBtn').onclick=()=>openModal('🤝 Esnaf alışverişi','Bakkaldan malzeme ₺350, berberden hizmet ₺180 veya kafeden mola ₺220. Mahalle esnafına destek ol!','Bakkaldan al',()=>{if(state.cash>=350){state.cash-=350;log('Bakkaldan malzeme aldın. Bakkal: “Yine bekleriz patron!”');render()}else log('Bakkal: “Cüzdanı evde mi unuttun abi?”')});
-$('mapBtn').onclick=()=>openModal('🗺️ Çınar Mahallesi','Haritada 4 bağımsız işletme var. Dükkânlara dokunarak sahiplerinin yorumlarını dinle ve alışveriş yap.','Gezmeye devam',()=>{});
-$('goalBtn').onclick=()=>openModal('🏆 İlk hedefin','10 satış yap, kasanı ₺2.000 üzerine çıkar ve tezgâhını geliştir. Sonraki sürümde yeni işletme seviyeleri açılacak.','Anlaşıldı',()=>{});
-let names=['Müşteri','Çırak','Komşu esnaf','Pazarlıkçı abi','Mahalle sakini'];
-let lines=['Müşteri: “Abi indirim yok mu, tanıdık sayılırız!”','Çırak: “Patron, limonları saydım; biri kaçmış.”','Komşu esnaf: “Bugün işler nasıl, siftah yaptın mı?”','Pazarlıkçı: “İki alırsam bir gülücük bedava mı?”','Mahalle sakini: “Bu sokakta herkes birbirini tanır!”'];
-$('soundBtn').onclick=()=>{setMusic(!musicOn);log(musicOn?'🎶 Rahatlatıcı mahalle müziği başladı.':'🔇 Müzik kapatıldı. Satış sesi de kapalı.');};
-render();if(!state.feed.length){log('Esnaf: “Buyur abi, limonata buz gibi!”');log('Müşteri: “Fiyatı da buz gibi mi?”')}
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
-})();
-</script>
+<body>
+<div id="world"></div><div id="hud">
+<div id="logo" class="glass">SIFIRDAN <b>ZİRVEYE</b> <span style="opacity:.5">/ CITY BUILD 02</span></div>
+<div id="mission" class="glass"><div id="missiontitle">İLK GÜN · ŞEHRİ KEŞFET</div><div id="subline">Marketin içindeki malzemeleri al, sonra sahilde tezgâhını kur.</div></div>
+<div id="moneybox" class="glass"><div id="cash">₺250</div><div id="day">1. GÜN · LOS SANTOS ESİNTİLİ ŞEHİR</div></div>
+<div id="toast" class="glass"></div><div id="prompt" class="glass"></div>
+<div id="stick"><div id="nub"></div></div><button id="run" class="ctrl">KOŞ</button><button id="act" class="ctrl">ETKİLEŞ</button>
+<div id="camerahelp">SOL JOYSTICK: HAREKET · KOŞ: HIZLAN · ETKİLEŞ: YAKINDAKİ NESNE</div></div>
+<div id="panel"><div id="dialog" class="glass"></div></div>
+<div id="intro"><div id="introbox" class="glass"><div class="tag">AÇIK DÜNYA · İŞLETME HAYATI · MOBİL PROTOTİP</div><h1>SIFIRDAN<br><span>ZİRVEYE</span></h1><p>Palmiye ağaçları, sahil yolu, gökdelenler, ticaret caddeleri ve yaşayan bir şehir. Küçük bir sermayeyle geldin. Şimdi ilk işini kurma zamanı.</p><p><b>Yatay ekranda oyna.</b> Sol joystick ile yürü, sağdaki tuşlarla koş ve etkileşime gir.</p><button id="enter">ŞEHRE GİR</button></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-const host=document.getElementById('scene'), hint=document.getElementById('sceneHint');
-const scene=new THREE.Scene(); scene.background=new THREE.Color(0x9ed4db); scene.fog=new THREE.Fog(0x9ed4db,19,38);
-const camera=new THREE.PerspectiveCamera(48,1,.1,100); camera.position.set(0,10,13);
-const renderer=new THREE.WebGLRenderer({antialias:true}); renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap; host.prepend(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xe8f8ff,0x60734a,2));
-const sun=new THREE.DirectionalLight(0xfff0ce,2.5); sun.position.set(-6,12,8); sun.castShadow=true; scene.add(sun);
-const mat=(color,roughness=.85)=>new THREE.MeshStandardMaterial({color,roughness});
-const grass=mat(0x75a96b), road=mat(0x666e6b), cream=mat(0xf4d79b), wood=mat(0x79523a), glass= new THREE.MeshStandardMaterial({color:0x8ed1d9,roughness:.2,metalness:.1});
-function box(parent,x,y,z,w,h,d,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
-box(scene,0,-.22,0,26,.35,22,grass); box(scene,0,-.015,2,26,.08,4,road);
-for(let x=-11;x<=11;x+=2)box(scene,x,.04,2,.9,.025,.09,mat(0xe9dfb7));
-const shopData=[
- {name:'Limoncu',x:-6,z:-4,color:0xe2a52e},
- {name:'Bakkal',x:6,z:-4,color:0x5a9d6b},
- {name:'Berber',x:-6,z:5,color:0xd39a9a},
- {name:'Kafe',x:6,z:5,color:0xb77a4d}
+const $=id=>document.getElementById(id),root=$('world');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9ab9c9);scene.fog=new THREE.Fog(0x9ab9c9,75,230);
+const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,500);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;root.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xe6f5ff,0x58665c,2.1));
+const sun=new THREE.DirectionalLight(0xffe3b8,2.25);sun.position.set(-45,85,35);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-110;sun.shadow.camera.right=110;sun.shadow.camera.top=110;sun.shadow.camera.bottom=-110;scene.add(sun);
+const mat=(c,r=.85,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const grass=mat(0x6b8667),asphalt=mat(0x303940),sidewalk=mat(0xb8b6a7),sand=mat(0xd9c28f),water=mat(0x4c9caa,.35),white=mat(0xf2eee2),dark=mat(0x202b32),leaf=mat(0x28734e),trunk=mat(0x76543b);
+function box(w,h,d,material,x,y,z,cast=true){let o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=true;scene.add(o);return o}
+function cylinder(rt,rb,h,material,x,y,z,seg=8){let o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),material);o.position.set(x,y,z);o.castShadow=true;scene.add(o);return o}
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(500,500),grass);ground.rotation.x=-Math.PI/2;ground.position.y=-.08;ground.receiveShadow=true;scene.add(ground);
+// Ocean, beach and coastal boulevard
+box(500,.15,105,water,0,-.04,190,false);box(500,.12,24,sand,0,-.01,126,false);
+box(500,.18,13,asphalt,0,.02,108,false);box(500,.18,2,sidewalk,0,.04,100,false);
+for(let x=-230;x<=230;x+=17){cylinder(.28,.4,5,trunk,x,2.5,91);for(let a=0;a<6;a++){let f=new THREE.Mesh(new THREE.ConeGeometry(1.05,5,5),leaf);f.position.set(x+Math.cos(a)*1.25,5.2,91+Math.sin(a)*1.25);f.rotation.z=Math.PI/2.8;f.rotation.y=a;scene.add(f)}}
+// City roads and lane markings
+for(let z=-100;z<=90;z+=34){box(500,.12,12,asphalt,0,.01,z,false);for(let x=-245;x<245;x+=16)box(7,.025,.22,white,x,.09,z,false)}
+for(let x=-170;x<=170;x+=42){box(10,.12,230,asphalt,x,.015,0,false);for(let z=-110;z<110;z+=16)box(.22,.025,7,white,x,.09,z,false)}
+// City blocks, varied building silhouettes
+const buildingMats=[0xb7c0c1,0x8c9b9e,0xc2b9a8,0x687c86,0xd0c8b9,0x9baeb0,0x777d83].map(c=>mat(c,.9));
+for(let x=-160;x<=160;x+=42){for(let z=-78;z<=72;z+=34){if(Math.abs(x)<48&&Math.abs(z)<38)continue;let h=9+Math.random()*34,w=15+Math.random()*9,d=13+Math.random()*8;let b=box(w,h,d,buildingMats[Math.floor(Math.random()*buildingMats.length)],x,h/2,z);if(h>25){box(w*.65,1.3,d*.65,mat(0x596c77),x,h+.65,z,false)}// window bands
+for(let yy=2;yy<h-1;yy+=3.2){let wm=mat(0x314d5a,.3,.2);box(w*.82,.55,.05,wm,x,yy,z+d/2+.02,false)}
+}}
+// Far hillside silhouettes
+for(let i=0;i<13;i++){let hill=new THREE.Mesh(new THREE.SphereGeometry(1,16,10),mat(0x718b78));hill.scale.set(22+Math.random()*18,10+Math.random()*13,18);hill.position.set(-210+i*35,4,-145-Math.random()*28);scene.add(hill)}
+// Recognizable district signs
+function sign(text,x,z,color){let c=document.createElement('canvas');c.width=512;c.height=128;let ctx=c.getContext('2d');ctx.fillStyle='#142630dd';ctx.fillRect(0,0,512,128);ctx.fillStyle=color;ctx.font='bold 46px sans-serif';ctx.textAlign='center';ctx.fillText(text,256,80);let tex=new THREE.CanvasTexture(c);let mesh=new THREE.Mesh(new THREE.PlaneGeometry(17,4.2),new THREE.MeshBasicMaterial({map:tex,transparent:true,side:THREE.DoubleSide}));mesh.position.set(x,7,z);scene.add(mesh)}
+sign('DOWNTOWN',-42,-38,'#d9f4e2');sign('VESPUCCI BEACH',20,90,'#ffe1a1');sign('COMMERCE DISTRICT',80,-7,'#d9f4e2');
+// Shops: storefront + entrance marker
+const shops=[
+{name:'SUNSET MARKET',x:-18,z:-18,color:0xe4b85c,desc:'Mahalle marketi · Malzeme ve günlük ihtiyaçlar',kind:'market'},
+{name:'PALM CAFE',x:28,z:-18,color:0xc98b70,desc:'Sahil kafesi · İleride işletme olarak satın alabilirsin',kind:'cafe'},
+{name:'STYLE BARBER',x:75,z:24,color:0x8eb4c7,desc:'Berber · Karakter görünümünü ileride değiştirebilirsin',kind:'barber'},
+{name:'AUTO GARAGE',x:-76,z:24,color:0xb1a1d0,desc:'Garaj · Araç sistemi sonraki geliştirme aşamasında',kind:'garage'}
 ];
 const shopMeshes=[];
-function makeShop(data){
- const g=new THREE.Group();g.position.set(data.x,0,data.z);scene.add(g);
- box(g,0,1.1,0,3.8,2.2,2.5,mat(data.color));
- box(g,0,2.35,0,4.2,.35,2.9,mat(0x6a4631));
- const roof=box(g,0,2.75,0,4.5,.45,3.1,mat(data.name==='Limoncu'?0xd94e3f:0x754b32));roof.rotation.z=.05;
- box(g,-.85,1.05,1.27,.85,1.7,.08,glass); box(g,.8,.85,1.3,.8,1.7,.12,wood);
- const sign=box(g,0,2.0,1.34,2.1,.45,.12,mat(0xffedc2));
- const label=document.createElement('canvas');label.width=512;label.height=128;const ctx=label.getContext('2d');ctx.fillStyle='#fff0c7';ctx.fillRect(0,0,512,128);ctx.fillStyle='#253b2c';ctx.font='bold 58px sans-serif';ctx.textAlign='center';ctx.fillText(data.name.toLocaleUpperCase('tr-TR'),256,84);
- const tex=new THREE.CanvasTexture(label);const sm=new THREE.Mesh(new THREE.PlaneGeometry(2.05,.48),new THREE.MeshBasicMaterial({map:tex}));sm.position.set(0,2.0,1.42);g.add(sm);
- const awn=box(g,0,1.95,1.65,3.9,.2,.75,mat(data.name==='Limoncu'?0xe94d3f:0xf0d5a2));awn.rotation.x=-.08;
- shopMeshes.push({mesh:g,data});return g;
-}
-shopData.forEach(makeShop);
-function makePerson(x,z,shirt=0xe45b49,scale=1){
- const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
- const skin=mat(0xd99b6c), cloth=mat(shirt), pants=mat(0x334052), shoe=mat(0x262b2d);
- const body=new THREE.Mesh(new THREE.CapsuleGeometry(.27,.55,4,8),cloth);body.position.y=1.05;body.castShadow=true;g.add(body);
- const head=new THREE.Mesh(new THREE.SphereGeometry(.25,16,12),skin);head.position.y=1.68;head.castShadow=true;g.add(head);
- const hair=new THREE.Mesh(new THREE.SphereGeometry(.255,16,8,0,Math.PI*2,0,Math.PI/2),mat(0x29221e));hair.position.y=1.78;g.add(hair);
- const arms=[],legs=[];
- for(const side of [-1,1]){
-  const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.095,.48,4,6),skin);arm.position.set(side*.36,1.1,0);arm.rotation.z=side*.18;g.add(arm);arms.push(arm);
-  const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.12,.48,4,6),pants);leg.position.set(side*.14,.42,0);g.add(leg);legs.push(leg);
-  const foot=box(g,side*.14,.12,.09,.2,.18,.36,shoe);
+for(const s of shops){box(15,7,10,mat(0x4b5558),s.x,3.5,s.z);box(15.4,1.1,10.3,mat(s.color),s.x,7.45,s.z);box(9,2.1,.15,mat(0x284956,.3),s.x,3.1,s.z+5.08);box(3.2,2.2,.2,mat(0x9cc8cf,.25),s.x-4.1,3.2,s.z+5.1);box(3.2,2.2,.2,mat(0x9cc8cf,.25),s.x+4.1,3.2,s.z+5.1);let board=box(12,1.1,.35,mat(s.color),s.x,6.4,s.z+5.25);shopMeshes.push({s,mesh:board})}
+function makePerson(x,z,shirt=0x354d66){let g=new THREE.Group();let body=new THREE.Mesh(new THREE.CapsuleGeometry(.38,.8,4,8),mat(shirt));body.position.y=1.15;g.add(body);let head=new THREE.Mesh(new THREE.SphereGeometry(.27,12,10),mat(0xc58d6b));head.position.y=1.9;g.add(head);let legmat=mat(0x303b45);for(let dx of [-.17,.17]){let l=new THREE.Mesh(new THREE.BoxGeometry(.18,.75,.2),legmat);l.position.set(dx,.45,0);g.add(l)}g.position.set(x,0,z);scene.add(g);return g}
+const npcs=[];for(let i=0;i<20;i++){let p=makePerson(-100+Math.random()*200,-75+Math.random()*150,[0x456b72,0x7a554c,0x5c6b89,0x7b7650][i%4]);npcs.push({obj:p,origin:p.position.clone(),phase:Math.random()*6,speed:.3+Math.random()*.6})}
+// Cars
+const cars=[];for(let i=0;i<9;i++){let x=-220+i*52;let g=new THREE.Group();let body=new THREE.Mesh(new THREE.BoxGeometry(5.2,1.1,2.5),mat([0x9c493c,0x344f72,0xc7c6bd,0x252a30,0xb99b52][i%5],.45));body.position.y=.85;g.add(body);let top=new THREE.Mesh(new THREE.BoxGeometry(2.8,1,2.05),mat(0x506a76,.3));top.position.set(-.25,1.8,0);g.add(top);for(let wx of [-1.7,1.7])for(let wz of [-1.2,1.2]){let w=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.25,12),dark);w.rotation.x=Math.PI/2;w.position.set(wx,.5,wz);g.add(w)}g.position.set(x,0, i%2? -51:51);scene.add(g);cars.push({g,dir:i%2?1:-1,speed:7+Math.random()*5})}
+// Player character, custom simple third-person avatar
+const player=new THREE.Group();const shirt=mat(0x253e59),skin=mat(0xc58c6b),pants=mat(0x26313a),shoe=mat(0x161c22);
+const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.72,5,10),shirt);torso.position.y=1.35;torso.castShadow=true;player.add(torso);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.29,16,12),skin);head.position.y=2.18;player.add(head);
+const hair=new THREE.Mesh(new THREE.SphereGeometry(.3,16,8,0,Math.PI*2,0,Math.PI*.48),mat(0x17191b));hair.position.y=2.29;player.add(hair);
+const arms=[];for(let x of [-.53,.53]){let a=new THREE.Mesh(new THREE.CapsuleGeometry(.14,.65,4,8),shirt);a.position.set(x,1.38,0);a.rotation.z=x<0?-.12:.12;player.add(a);arms.push(a)}
+const legs=[];for(let x of [-.2,.2]){let l=new THREE.Mesh(new THREE.CapsuleGeometry(.17,.65,4,8),pants);l.position.set(x,.53,0);player.add(l);legs.push(l);let sh=new THREE.Mesh(new THREE.BoxGeometry(.28,.16,.45),shoe);sh.position.set(x,.13,.08);player.add(sh)}
+player.position.set(0,0,28);scene.add(player);let yaw=0,walkT=0;
+const stall= new THREE.Group();stall.position.set(0,0,84);scene.add(stall);
+box(5,.35,2.2,mat(0x80543b),0,1.05,0).position.y=1.05;box(5,.18,2.2,mat(0xd6ad65),0,1.32,0);for(let x of [-2.1,2.1])for(let z of [-.8,.8])cylinder(.07,.07,1.1,trunk,x,.55,z,6);
+box(5,.22,2.3,mat(0xc04f3f),0,2.6,0);for(let x=-2;x<=2;x+=1)box(.12,1.1,2.25,white,x,2.05,0);
+let lemons=[];for(let i=0;i<5;i++){let l=new THREE.Mesh(new THREE.SphereGeometry(.22,10,8),mat(0xe7d04d));l.position.set(-1.5+i*.65,1.55,.15);stall.add(l)}
+
+// Reusable enterable shop interior: a compact, walkable retail space
+const interiorGroup=new THREE.Group();interiorGroup.position.set(300,0,0);scene.add(interiorGroup);
+const imat=mat(0xd1c4a7),iwall=mat(0x52616a),ishelf=mat(0x805d42),iglass=mat(0x8db7c4,.25);
+function ibox(w,h,d,m,x,y,z){let o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;interiorGroup.add(o);return o}
+ibox(24,.3,22,imat,0,-.15,0);ibox(24,6,.35,iwall,0,3,-11);ibox(.35,6,22,iwall,-12,3,0);ibox(.35,6,22,iwall,12,3,0);ibox(24,6,.35,iwall,0,3,11);
+ibox(7,.25,2,ishelf,-4,1.4,-5);ibox(7,.25,2,ishelf,4,1.4,-5);ibox(7,.25,2,ishelf,-4,1.4,0);ibox(7,.25,2,ishelf,4,1.4,0);
+ibox(6,1.1,1.4,mat(0x6b4935),0,.55,7);ibox(5,.15,1.5,mat(0xc59c62),0,1.2,7);
+for(let x of [-7,7]){ibox(1.1,2.4,.8,ishelf,x,1.2,-8);for(let y of [1.2,2,2.8])ibox(.95,.08,.72,imat,x,y,-7.5)}
+let insideMode=false,returnSpot={x:0,z:0},driving=false,activeCar=null;
+function enterInterior(shop){insideMode=true;returnSpot={x:shop.x,z:shop.z+9};player.position.set(300,0,8);player.visible=true;camera.position.set(300,5,18);toast(shop.name+' · İç mekâna girdin. Çıkış için kapıya yaklaş.');}
+function exitInterior(){insideMode=false;player.position.set(returnSpot.x,0,returnSpot.z);toast('Sokağa çıktın.');}
+function enterVehicle(c){driving=true;activeCar=c;player.visible=false;toast('Araca bindin. Joystick ile sür, ETKİLEŞ ile in.');}
+function exitVehicle(){if(!activeCar)return;player.position.set(activeCar.g.position.x+3,0,activeCar.g.position.z+3);player.visible=true;driving=false;activeCar=null;toast('Araçtan indin.');}
+
+// State and progression
+let money=250,inventory={lemon:0,sugar:0,cup:0,ice:0},stockReady=false,stallBuilt=false,sales=0,near=null,modalOpen=false,started=false;
+function updateHUD(){$('cash').textContent='₺'+money.toLocaleString('tr-TR');$('missiontitle').textContent=stallBuilt?'İLK İŞLETME · LİMONATA SATIŞI':stockReady?'TEZGÂHINI KUR':'İLK GÜN · ŞEHRİ KEŞFET';$('subline').textContent=stallBuilt?`Satış: ${sales} · Malzeme stoğunu yenilemek için markete git.`:stockReady?'Sahile git ve tezgâhın yanına yaklaş.':'Marketin önüne git, malzeme al ve ilk işini başlat.'}
+function toast(t){$('toast').textContent=t;$('toast').style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').style.display='none',2300)}
+function show(html){$('dialog').innerHTML=html;$('panel').style.display='flex';modalOpen=true}
+function close(){ $('panel').style.display='none';modalOpen=false}
+function openMarket(){let rows=[['Limon','lemon',12],['Şeker','sugar',18],['Bardak','cup',5],['Buz','ice',8]];let body=rows.map(([n,k,p])=>`<div class="item"><div><b>${n}</b><small>Stok: ${inventory[k]} · Birim ₺${p}</small></div><button class="buy" data-buy="${k}" data-price="${p}">AL</button></div>`).join('');show(`<div class="eyebrow">SUNSET MARKET · TEDARİK</div><h2>İlk ürünlerini al</h2><p>Limonata tezgâhını açmak için en az 5 limon, 2 şeker, 5 bardak ve 2 buz al. Başlangıç sermayeni dikkatli kullan.</p>${body}<div class="item"><b>Gerekli set</b><b>${stockReady?'Hazır ✓':'₺156'}</b></div><button id="close">KAPAT</button>`);$('dialog').querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{let k=b.dataset.buy,p=+b.dataset.price;if(money<p){toast('Yeterli paran yok.');return}money-=p;inventory[k]++;updateHUD();toast('Stok alındı: '+k);openMarket()});$('close').onclick=close}
+function openStall(){if(!stockReady){if(inventory.lemon>=5&&inventory.sugar>=2&&inventory.cup>=5&&inventory.ice>=2){stockReady=true;updateHUD();toast('Malzemeler tamam. Tezgâhını kurabilirsin.')}else{toast('5 limon, 2 şeker, 5 bardak ve 2 buz gerekli.');return}}if(!stallBuilt){stallBuilt=true;updateHUD();toast('Tezgâh kuruldu! İlk müşterini bekle.');return}if(inventory.lemon>=1&&inventory.sugar>=1&&inventory.cup>=1&&inventory.ice>=1){inventory.lemon--;inventory.sugar--;inventory.cup--;inventory.ice--;money+=42;sales++;updateHUD();toast('Limonata satıldı! +₺42');}else{toast('Stok azaldı. Marketten malzeme al.')} }
+function openShop(s){if(s.kind==='market'){openMarket();return}show(`<div class="eyebrow">${s.name}</div><h2>${s.name}</h2><p>${s.desc}</p><p>Bu işletme şimdilik şehir atmosferini ve keşfi tamamlıyor. İlerleyen sürümlerde içine girme, işletme satın alma ve personel yönetimi eklenecek.</p><button id="close">KAPAT</button>`);$('close').onclick=close}
+function distXZ(a,b){return Math.hypot(a.x-b.x,a.z-b.z)}
+// joystick input
+let joy={x:0,y:0},stick=$('stick'),nub=$('nub'),pointer=null;
+function setJoy(e){let r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,m=Math.min(43,Math.hypot(dx,dy)),ang=Math.atan2(dy,dx);joy.x=Math.cos(ang)*m/43;joy.y=Math.sin(ang)*m/43;nub.style.transform=`translate(${joy.x*43}px,${joy.y*43}px)`}
+stick.addEventListener('pointerdown',e=>{pointer=e.pointerId;stick.setPointerCapture(pointer);setJoy(e)});stick.addEventListener('pointermove',e=>{if(e.pointerId===pointer)setJoy(e)});function resetJoy(){pointer=null;joy={x:0,y:0};nub.style.transform='translate(0,0)'}stick.addEventListener('pointerup',resetJoy);stick.addEventListener('pointercancel',resetJoy);
+let keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key==='e'||e.key===' ')interact()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+let running=false;$('run').onpointerdown=()=>running=true;$('run').onpointerup=()=>running=false;$('run').onpointerleave=()=>running=false;$('act').onclick=interact;$('enter').onclick=()=>{$('intro').style.display='none';started=true};
+function interact(){if(!started||modalOpen)return;if(driving){exitVehicle();return}if(insideMode){if(near&&near.type==='exit')exitInterior();else toast('Çıkış kapısına yaklaş.');return}if(!near){toast('Etkileşim için dükkâna, araca veya tezgâha yaklaş.');return}if(near.type==='car'){enterVehicle(near.car);return}if(near.type==='market')openMarket();else if(near.type==='stall')openStall();else if(near.type==='exit')exitInterior();else if(near.type==='garage'){show('<div class="eyebrow">AUTO GARAGE</div><h2>Garaj</h2><p>Burada ileride araç satın alma, araçlarını saklama ve kişiselleştirme sistemleri olacak.</p><button id="close">KAPAT</button>');$('close').onclick=close}else enterInterior(near.shop)}
+// Camera drag to rotate
+let drag=null;renderer.domElement.addEventListener('pointerdown',e=>{if(e.clientX>innerWidth*.35){drag={x:e.clientX,y:e.clientY,yaw};}});addEventListener('pointermove',e=>{if(drag){yaw=drag.yaw-(e.clientX-drag.x)*.006}});addEventListener('pointerup',()=>drag=null);
+const clock=new THREE.Clock();
+function loop(){requestAnimationFrame(loop);let dt=Math.min(clock.getDelta(),.04);
+if(started&&!modalOpen){
+ let ix=joy.x+(keys.d?1:0)-(keys.a?1:0),iz=joy.y+(keys.s?1:0)-(keys.w?1:0);
+ if(driving&&activeCar){
+   let throttle=-iz,steer=ix;activeCar.g.rotation.y+=steer*dt*1.45*(Math.abs(throttle)>.08?1:.45);
+   let forward=new THREE.Vector3(Math.sin(activeCar.g.rotation.y),0,Math.cos(activeCar.g.rotation.y));
+   activeCar.g.position.addScaledVector(forward,throttle*(running?28:18)*dt);
+   activeCar.g.position.x=THREE.MathUtils.clamp(activeCar.g.position.x,-235,235);activeCar.g.position.z=THREE.MathUtils.clamp(activeCar.g.position.z,-110,110);
+   yaw=activeCar.g.rotation.y;
+ }else{
+   if(Math.abs(ix)+Math.abs(iz)>.08){let len=Math.hypot(ix,iz);ix/=len;iz/=len;let forward=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw)),right=new THREE.Vector3(forward.z,0,-forward.x);let v=right.multiplyScalar(ix).add(forward.multiplyScalar(iz));let speed=(running||keys.shift?9:5.2);player.position.addScaledVector(v,speed*dt);
+     if(insideMode){player.position.x=THREE.MathUtils.clamp(player.position.x,289,311);player.position.z=THREE.MathUtils.clamp(player.position.z,-9,9)}else{player.position.x=THREE.MathUtils.clamp(player.position.x,-225,225);player.position.z=THREE.MathUtils.clamp(player.position.z,-115,116)}
+     player.rotation.y=Math.atan2(v.x,v.z);walkT+=dt*speed*1.8;legs[0].rotation.x=Math.sin(walkT)*.55;legs[1].rotation.x=-Math.sin(walkT)*.55;arms[0].rotation.x=-Math.sin(walkT)*.35;arms[1].rotation.x=Math.sin(walkT)*.35;
+   }else{legs.forEach(l=>l.rotation.x*=.8);arms.forEach(a=>a.rotation.x*=.8)}
  }
- g.scale.setScalar(scale);return {group:g,arms,legs,step:Math.random()*6};
+ for(let n of npcs){n.phase+=dt*n.speed;n.obj.position.x=n.origin.x+Math.sin(n.phase)*4;n.obj.position.z=n.origin.z+Math.cos(n.phase*.7)*3;n.obj.rotation.y=Math.atan2(Math.cos(n.phase)*4,-Math.sin(n.phase*.7)*2)}
+ for(let c of cars){if(c!==activeCar){c.g.position.x+=c.dir*c.speed*dt;if(c.g.position.x>245)c.g.position.x=-245;if(c.g.position.x< -245)c.g.position.x=245}}
+ near=null;let best=insideMode?4:8;
+ if(insideMode){let de=distXZ(player.position,{x:300,z:9});if(de<best){best=de;near={type:'exit'}}}
+ else if(!driving){
+   for(let sm of shopMeshes){let d=distXZ(player.position,{x:sm.s.x,z:sm.s.z+8});if(d<best){best=d;near={type:sm.s.kind,shop:sm.s}}}
+   let sd=distXZ(player.position,{x:0,z:84});if(sd<best){best=sd;near={type:'stall'}}
+   for(let c of cars){let d=distXZ(player.position,c.g.position);if(d<best&&d<5.5){best=d;near={type:'car',car:c}}}
+ }
+ $('prompt').style.display=near?'block':'none';
+ $('prompt').textContent=driving?'ARACI KULLANIYORSUN · İNMEK İÇİN ETKİLEŞ':near?(near.type==='market'?'MARKET · ETKİLEŞ':near.type==='stall'?'LİMONATA TEZGÂHI · ETKİLEŞ':near.type==='car'?'ARAÇ · SÜRÜCÜ KOLTUĞUNA GEÇ':near.type==='exit'?'ÇIKIŞ · SOKAĞA DÖN':near.shop.name+' · İÇERİ GİR'):'';
 }
-const player=makePerson(0,0,0x315fba,1.13);let mode='street',target=null,move={x:0,z:0},last=performance.now(),nearShop=null;
-const npcs=Array.from({length:6},(_,i)=>{const p=makePerson(-8+i*2.7,1+(i%2)*2,[0xe85e4f,0x4c8cc9,0xe5b64b,0xa878bd][i%4],.82);p.dest=new THREE.Vector3((Math.random()-.5)*15,0,(Math.random()-.5)*12);p.timer=1+i*.4;return p});
-const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
-function resize(){const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(host);resize();
-function faceMove(p,dx,dz,t){p.group.rotation.y=Math.atan2(dx,dz);p.step+=t*9;for(let i=0;i<2;i++){p.legs[i].rotation.x=Math.sin(p.step+i*Math.PI)*.65;p.arms[i].rotation.x=-p.legs[i].rotation.x*.65}}
-function enterShop(data){
- mode='inside';target=data;hint.textContent=data.name+' · İçeridesin · Çıkış için kapıya dokun';
- scene.clear();scene.background=new THREE.Color(0xd8c49d);scene.fog=new THREE.Fog(0xd8c49d,18,30);
- scene.add(new THREE.HemisphereLight(0xfff0d9,0x6c503b,2));const lamp=new THREE.PointLight(0xffdfaa,35,16);lamp.position.set(0,5,0);scene.add(lamp);
- box(scene,0,-.2,0,14,.4,12,mat(0x9c7652));box(scene,0,3,-6,14,6,.3,mat(0xe8d7b8));box(scene,-7,3,0,.3,6,12,mat(0xe8d7b8));box(scene,7,3,0,.3,6,12,mat(0xe8d7b8));
- box(scene,0,6,0,14,.25,12,mat(0x6d533d));
- const counter=box(scene,0,1,-2,5,1.2,1.2,mat(data.name==='Limoncu'?0xe2a52e:0x79523a));
- for(let i=0;i<4;i++){const shelf=box(scene,-4+i*2.5,2.1,-5,.9,2.8,.5,mat(0x79523a));for(let j=0;j<3;j++)box(scene,-4+i*2.5,1.2+j*.65,-4.7,.35,.42,.35,mat([0xe2a52e,0x69a6bd,0x8eb56a,0xd18d8d][(i+j)%4]));}
- const desk=makePerson(0,0,0x315fba,1.05);player.group=desk.group;player.legs=desk.legs;player.arms=desk.arms;
- player.group.position.set(0,0,3.4);camera.position.set(0,7,11);camera.lookAt(0,1,0);
- const door=box(scene,0,1.2,5.6,2,2.4,.2,mat(0x67452e));door.userData.exit=true;
-}
-function leaveShop(){mode='street';target=null;hint.textContent='3D MAHALLE · Dükkâna dokun';location.reload()}
-function interact(data){if(window.openShop3D)window.openShop3D(data.name)}
-function pick(e){const r=renderer.domElement.getBoundingClientRect();pointer.x=((e.clientX-r.left)/r.width)*2-1;pointer.y=-((e.clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(scene.children,true);if(!hits.length)return;
- let obj=hits[0].object;while(obj.parent&&obj.parent!==scene)obj=obj.parent;
- if(mode==='inside'){leaveShop();return}
- const found=shopMeshes.find(s=>s.mesh===obj||s.mesh.children.includes(obj));if(found){target=found.data;const dest=new THREE.Vector3(found.data.x,0,found.data.z+2.4);player.group.userData.dest=dest;player.group.userData.shop=found.data;hint.textContent=found.data.name+' dükkânına gidiyorsun…';}
-}
-renderer.domElement.addEventListener('pointerdown',pick);
-function setDir(x,z){move.x=x;move.z=z}
-[['upBtn',0,-1],['downBtn',0,1],['leftBtn',-1,0],['rightBtn',1,0]].forEach(([id,x,z])=>{const el=document.getElementById(id);el.addEventListener('pointerdown',e=>{e.preventDefault();setDir(x,z)});['pointerup','pointerleave','pointercancel'].forEach(ev=>el.addEventListener(ev,()=>setDir(0,0)))});
-window.addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='w')setDir(0,-1);if(e.key==='ArrowDown'||e.key==='s')setDir(0,1);if(e.key==='ArrowLeft'||e.key==='a')setDir(-1,0);if(e.key==='ArrowRight'||e.key==='d')setDir(1,0)});
-window.addEventListener('keyup',()=>setDir(0,0));
-function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.05);last=now;
- if(mode==='street'){
-  const dest=player.group.userData.dest;
-  if(dest){const dx=dest.x-player.group.position.x,dz=dest.z-player.group.position.z,dist=Math.hypot(dx,dz);if(dist>.18){const step=Math.min(dist,3.2*dt);player.group.position.x+=dx/dist*step;player.group.position.z+=dz/dist*step;faceMove(player,dx,dz,dt)}else{player.group.userData.dest=null;const sh=player.group.userData.shop;player.group.userData.shop=null;if(sh){enterShop(sh);interact(sh)}}}
-  else if(move.x||move.z){player.group.position.x+=move.x*3*dt;player.group.position.z+=move.z*3*dt;player.group.position.x=THREE.MathUtils.clamp(player.group.position.x,-11,11);player.group.position.z=THREE.MathUtils.clamp(player.group.position.z,-8,9);faceMove(player,move.x,move.z,dt)}
-  npcs.forEach(p=>{p.timer-=dt;if(p.timer<=0){p.dest.set((Math.random()-.5)*17,0,(Math.random()-.5)*13);p.timer=2+Math.random()*4}const dx=p.dest.x-p.group.position.x,dz=p.dest.z-p.group.position.z,d=Math.hypot(dx,dz);if(d>.2){p.group.position.x+=dx/d*dt*.9;p.group.position.z+=dz/d*dt*.9;faceMove(p,dx,dz,dt)}});
-  camera.position.lerp(new THREE.Vector3(player.group.position.x,10,player.group.position.z+12),.045);camera.lookAt(player.group.position.x,0,player.group.position.z);
- }else camera.lookAt(0,1,0);
- renderer.render(scene,camera)}
-requestAnimationFrame(animate);
-</script>
-</body></html>
+let focus=driving&&activeCar?activeCar.g.position:player.position;
+let target=new THREE.Vector3(focus.x,focus.y+(driving?2.1:1.55),focus.z);
+let behind=new THREE.Vector3(-Math.sin(yaw)*(driving?11:8),driving?6:4.4,-Math.cos(yaw)*(driving?11:8));
+camera.position.lerp(target.clone().add(behind),.12);camera.lookAt(target.x,target.y+.15,target.z);renderer.render(scene,camera)}
+updateHUD();loop();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script></body></html>
