@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#172b24"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Sıfırdan Zirveye"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.svg"><title>Sıfırdan Zirveye — Mahalle Demo</title>
+<style>
+:root{--bg:#172b24;--panel:#20382e;--cream:#fff2d3;--gold:#ffc857;--green:#8bd17c;--muted:#b9c8b8}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(#14251f,#203a2e);color:var(--cream);font-family:system-ui,-apple-system,sans-serif;min-height:100vh;touch-action:manipulation}
+.app{max-width:520px;margin:auto;min-height:100vh;padding:12px 12px 22px;display:flex;flex-direction:column;gap:10px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.brand{font-weight:900;letter-spacing:.4px;font-size:18px}.sub{font-size:11px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.stat{background:#294638;border:1px solid #41614d;border-radius:13px;padding:8px;text-align:center}.stat small{display:block;color:var(--muted);font-size:10px}.stat b{font-size:15px;color:#ffe09a}
+.scene{height:min(57vh,520px);min-height:340px;position:relative;overflow:hidden;border-radius:20px;border:2px solid #56765b;background:linear-gradient(#9ed4db 0 37%,#c8d9a2 37% 100%);box-shadow:0 12px 35px #0005}
+.sun{position:absolute;right:22px;top:18px;width:43px;height:43px;background:#ffe28a;border-radius:50%;box-shadow:0 0 35px #fff2a6}
+.cloud{position:absolute;top:34px;left:25px;font-size:26px;opacity:.8}
+.ground{position:absolute;bottom:0;left:0;right:0;height:64%;background:#87ad70;clip-path:polygon(0 12%,100% 0,100% 100%,0 100%)}
+.road{position:absolute;left:-12%;top:58%;width:125%;height:23%;background:#777d75;transform:rotate(-9deg);border-top:5px solid #b9b5a2;border-bottom:5px solid #b9b5a2}
+.road:after{content:"";position:absolute;top:50%;left:0;right:0;border-top:3px dashed #eee1ae}
+.shop{position:absolute;width:31%;height:24%;border:3px solid #754b32;border-radius:7px 7px 4px 4px;box-shadow:0 7px 0 #0002;cursor:pointer}
+.shop .roof{position:absolute;left:-7px;right:-7px;top:-18px;height:22px;background:repeating-linear-gradient(90deg,#d94e3f 0 17px,#fff0d8 17px 34px);border:2px solid #754b32;border-radius:5px}
+.shop .front{position:absolute;inset:18px 0 0;background:#f4d79b;display:flex;align-items:center;justify-content:center;color:#523722;font-weight:900;font-size:clamp(10px,2.6vw,14px);text-align:center}
+.shop .door{position:absolute;right:8%;bottom:0;width:22%;height:55%;background:#76513b;border:2px solid #fff0c7;border-bottom:0}
+#lemon{left:7%;top:29%;background:#e5a92d}
+#market{right:7%;top:21%;background:#5c9d6b}
+#barber{left:35%;top:4%;background:#d4a0a0}
+#cafe{right:8%;bottom:8%;background:#bd8051}
+.character{position:absolute;z-index:5;width:35px;height:58px;transition:left .9s linear,top .9s linear;filter:drop-shadow(0 3px 2px #0004)}
+.head{position:absolute;left:8px;top:0;width:20px;height:20px;border-radius:50%;background:#d99b6c;border:2px solid #6b4532}
+.body{position:absolute;left:5px;top:18px;width:26px;height:28px;border-radius:9px 9px 5px 5px;background:var(--shirt,#e45b49);border:2px solid #493d36}
+.legs{position:absolute;left:8px;top:43px;width:7px;height:14px;background:#334052;box-shadow:12px 0 #334052}
+.bubble{position:absolute;z-index:9;max-width:165px;background:#fffdf4;color:#273329;border:2px solid #3d5140;border-radius:12px;padding:6px 8px;font-size:11px;font-weight:750;box-shadow:0 3px 0 #0002;pointer-events:none;animation:pop .18s ease-out}
+.bubble:after{content:"";position:absolute;bottom:-8px;left:18px;border-width:8px 7px 0;border-style:solid;border-color:#fffdf4 transparent transparent}
+@keyframes pop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+.scene-label{position:absolute;left:9px;bottom:8px;z-index:8;background:#172b24c9;padding:5px 8px;border-radius:9px;font-size:10px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button{border:0;border-radius:13px;padding:12px 10px;font-weight:850;font-size:13px;color:#203329;background:var(--gold);box-shadow:0 3px 0 #b37c25;cursor:pointer}
+button.secondary{background:#dce8d4;box-shadow:0 3px 0 #8ca58a}button:active{transform:translateY(2px);box-shadow:none}
+.panel{background:#20382e;border:1px solid #41614d;border-radius:16px;padding:11px}
+.panel h3{margin:0 0 7px;font-size:14px}.muted{color:var(--muted);font-size:11px;line-height:1.45}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.feed{max-height:92px;overflow:auto;font-size:11px;color:#d6e2d2;line-height:1.55}
+.nav{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.nav button{padding:10px 4px;font-size:11px}
+.overlay{display:none;position:fixed;inset:0;background:#07130fbb;z-index:20;align-items:end;justify-content:center;padding:12px}.modal{width:min(100%,490px);background:#20382e;border:1px solid #6b8d6e;border-radius:20px;padding:16px;box-shadow:0 10px 40px #0008}.modal h2{margin:0 0 5px}.modal p{font-size:13px;color:#d0ddcc}.modal .row{margin-top:12px}
+footer{text-align:center;color:#a8b8a7;font-size:10px;padding:2px}
+</style></head>
+<body><main class="app">
+<header><div><div class="brand">🍋 SIFIRDAN ZİRVEYE</div><div class="sub">Mahalle esnafı demo · Sürüm 0.1</div></div><button class="secondary" id="soundBtn">🔊 Ses: Kapalı</button></header>
+<section class="stats"><div class="stat"><small>💰 KASA</small><b id="cash">₺1.000</b></div><div class="stat"><small>🏪 İŞLETME</small><b id="business">Limoncu</b></div><div class="stat"><small>🛍️ SATIŞ</small><b id="sales">0</b></div></section>
+<section class="scene" id="scene" aria-label="Mahalle haritası">
+<div class="sun"></div><div class="cloud">☁️</div><div class="ground"></div><div class="road"></div>
+<div class="shop" id="barber" data-shop="Berber"><div class="roof"></div><div class="front">BERBER<div class="door"></div></div></div>
+<div class="shop" id="lemon" data-shop="Limoncu"><div class="roof"></div><div class="front">🍋 LİMONCU<div class="door"></div></div></div>
+<div class="shop" id="market" data-shop="Bakkal"><div class="roof"></div><div class="front">🛒 BAKKAL<div class="door"></div></div></div>
+<div class="shop" id="cafe" data-shop="Kafe"><div class="roof"></div><div class="front">☕ KAFE<div class="door"></div></div></div>
+<div class="scene-label">📍 Çınar Mahallesi · Dükkanlara dokun</div>
+</section>
+<div class="actions"><button id="sell">🍋 Limonata sat · +₺100</button><button class="secondary" id="upgrade">🧃 Tezgâhı geliştir · ₺500</button></div>
+<section class="panel"><div class="row"><h3>💬 Mahallede bugün</h3><span class="muted" id="day">1. gün</span></div><div class="feed" id="feed">Esnaf: “Buyur abi, buz gibi limonata!”<br>Müşteri: “Fiyatı da buz gibi mi?”</div></section>
+<div class="nav"><button class="secondary" id="mapBtn">🗺️ Mahalle</button><button class="secondary" id="tradeBtn">🤝 Alışveriş</button><button class="secondary" id="goalBtn">🏆 Hedefler</button></div>
+<footer>İnternetsiz prototip · İlerleme bu tarayıcıda saklanır</footer>
+</main>
+<div class="overlay" id="overlay"><div class="modal"><h2 id="modalTitle">Mahalle</h2><p id="modalText"></p><div class="row"><button class="secondary" id="close">Kapat</button><button id="modalAction">Tamam</button></div></div></div>
+<script>
+(()=> {
+const $=id=>document.getElementById(id);
+let state={cash:1000,sales:0,day:1,level:0,feed:[],last:Date.now()};
+try{state={...state,...JSON.parse(localStorage.getItem('sz-save')||'{}')}}catch(e){}
+const shops={Limoncu:{cost:0,desc:'Senin dükkânın. Limonata satıp sermaye biriktir.',line:'Esnaf: “Limon taze, muhabbet bedava… limonata ücretli!”'},Bakkal:{cost:350,desc:'Bakkaldan bardak ve şeker al. Mahallede veresiye defteri de var!',line:'Bakkal: “Veresiye defteri doldu, sayfayı mı büyütsek?”'},Berber:{cost:180,desc:'Berberden bakım hizmeti al. Esnafın dili de makası da keskin.',line:'Berber: “Abi saçtan alayım mı, dertten mi?”'},Kafe:{cost:220,desc:'Kafede soluklan, mahalle dedikodularını dinle.',line:'Kafeci: “Kahve sade, hesap biraz karışık.”'}};
+let chars=[];
+function save(){localStorage.setItem('sz-save',JSON.stringify(state))}
+function money(n){return '₺'+Math.floor(n).toLocaleString('tr-TR')}
+function log(s){state.feed.unshift(s);state.feed=state.feed.slice(0,9);$('feed').innerHTML=state.feed.map(x=>'• '+x).join('<br>');save()}
+function render(){$('cash').textContent=money(state.cash);$('sales').textContent=state.sales;$('day').textContent=state.day+'. gün';$('business').textContent=['Limoncu','Soğuk içim','Bakkal','Berber','Market'][Math.min(state.level,4)];$('upgrade').textContent=state.level===0?'🧃 Tezgâhı geliştir · ₺500':state.level===1?'🏪 Yeni dükkân aç · ₺1.200':'🏬 İşletmeyi büyüt · ₺2.000';$('feed').innerHTML=state.feed.map(x=>'• '+x).join('<br>')||'Mahalle yeni güne hazırlanıyor.'}
+function bubble(el,msg){let b=document.createElement('div');b.className='bubble';b.textContent=msg;let r=el.getBoundingClientRect(),s=$('scene').getBoundingClientRect();b.style.left=Math.max(3,Math.min(s.width-170,r.left-s.left-55))+'px';b.style.top=Math.max(3,r.top-s.top-34)+'px';$('scene').appendChild(b);setTimeout(()=>b.remove(),2600)}
+function sell(){let earn=100+state.level*45;state.cash+=earn;state.sales++;state.day+=state.sales%4===0?1:0;log('Satış tamam! +'+money(earn)+' kasaya girdi.');let c=chars[Math.floor(Math.random()*chars.length)];if(c){bubble(c.el,['Müşteri: “Oh, içim açıldı!”','Esnaf: “Bereket versin, sıradaki gelsin!”','Müşteri: “Bir tane daha alayım, evdekiler de nasiplensin.”'][Math.floor(Math.random()*3)])}render()}
+$('sell').onclick=sell;
+$('upgrade').onclick=()=>{let cost=[500,1200,2000][Math.min(state.level,2)];if(state.cash<cost){log('Esnaf: “Önce kasayı dolduralım patron!”');return}state.cash-=cost;state.level++;log('Hayırlı olsun! İşletmen büyüdü. Yeni kazanç: '+money(100+state.level*45)+' / satış.');render()};
+function openModal(title,txt,actionText,fn){$('modalTitle').textContent=title;$('modalText').textContent=txt;$('modalAction').textContent=actionText;$('modalAction').onclick=()=>{fn&&fn();$('overlay').style.display='none'};$('overlay').style.display='flex'}
+$('close').onclick=()=>$('overlay').style.display='none';
+document.querySelectorAll('.shop').forEach(el=>el.onclick=()=>{let n=el.dataset.shop,s=shops[n];bubble(el,s.line);openModal('🏪 '+n,s.desc,n==='Limoncu'?'Satış yap':'Alışveriş yap',()=>{if(n==='Limoncu')sell();else{let c=s.cost;if(state.cash<c){log(n+': “Patron, kasada para yok galiba.”');return}state.cash-=c;log(n+' işletmesinden alışveriş yaptın. -'+money(c));render()}})});
+$('tradeBtn').onclick=()=>openModal('🤝 Esnaf alışverişi','Bakkaldan malzeme ₺350, berberden hizmet ₺180 veya kafeden mola ₺220. Mahalle esnafına destek ol!','Bakkaldan al',()=>{if(state.cash>=350){state.cash-=350;log('Bakkaldan malzeme aldın. Bakkal: “Yine bekleriz patron!”');render()}else log('Bakkal: “Cüzdanı evde mi unuttun abi?”')});
+$('mapBtn').onclick=()=>openModal('🗺️ Çınar Mahallesi','Haritada 4 bağımsız işletme var. Dükkânlara dokunarak sahiplerinin yorumlarını dinle ve alışveriş yap.','Gezmeye devam',()=>{});
+$('goalBtn').onclick=()=>openModal('🏆 İlk hedefin','10 satış yap, kasanı ₺2.000 üzerine çıkar ve tezgâhını geliştir. Sonraki sürümde yeni işletme seviyeleri açılacak.','Anlaşıldı',()=>{});
+let names=['Müşteri','Çırak','Komşu esnaf','Pazarlıkçı abi','Mahalle sakini'],lines=['Müşteri: “Abi indirim yok mu, tanıdık sayılırız!”','Çırak: “Patron, limonları saydım; biri kaçmış.”','Komşu esnaf: “Bugün işler nasıl, siftah yaptın mı?”','Pazarlıkçı: “İki alırsam bir gülücük bedava mı?”','Mahalle sakini: “Bu sokakta herkes birbirini tanır!”'];
+function spawn(i){let el=document.createElement('div');el.className='character';el.style.setProperty('--shirt',['#e85e4f','#4c8cc9','#e5b64b','#a878bd'][i%4]);el.innerHTML='<div class="head"></div><div class="body"></div><div class="legs"></div>';$('scene').appendChild(el);let c={el,x:8+Math.random()*75,y:55+Math.random()*25};chars.push(c);move(c);setInterval(()=>move(c),3200+Math.random()*2500);setTimeout(()=>bubble(el,lines[i%lines.length]),900+i*550);el.onclick=()=>bubble(el,lines[Math.floor(Math.random()*lines.length)])}
+function move(c){c.x=5+Math.random()*82;c.y=55+Math.random()*31;c.el.style.left=c.x+'%';c.el.style.top=c.y+'%';c.el.style.transform=Math.random()>.5?'scaleX(1)':'scaleX(-1)'}
+for(let i=0;i<5;i++)spawn(i);
+setInterval(()=>{let c=chars[Math.floor(Math.random()*chars.length)];if(c)bubble(c.el,lines[Math.floor(Math.random()*lines.length)])},6500);
+$('soundBtn').onclick=()=>{$('soundBtn').textContent='🔇 Ses: Kapalı';log('Esnaf: “Sessiz sakin çalışalım, bereketi bol olsun.”')};
+render();if(!state.feed.length){log('Esnaf: “Buyur abi, limonata buz gibi!”');log('Müşteri: “Fiyatı da buz gibi mi?”')}\nif('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}\n})();
+</script></body></html>
