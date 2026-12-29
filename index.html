@@ -10,7 +10,7 @@
 header{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .brand{font-weight:900;letter-spacing:.4px;font-size:18px}.sub{font-size:11px;color:var(--muted)}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.stat{background:#294638;border:1px solid #41614d;border-radius:13px;padding:8px;text-align:center}.stat small{display:block;color:var(--muted);font-size:10px}.stat b{font-size:15px;color:#ffe09a}
-.scene{height:min(57vh,520px);min-height:340px;position:relative;overflow:hidden;border-radius:20px;border:2px solid #56765b;background:linear-gradient(#9ed4db 0 37%,#c8d9a2 37% 100%);box-shadow:0 12px 35px #0005}
+.scene{height:min(57vh,520px);min-height:340px;position:relative;overflow:hidden;border-radius:20px;border:2px solid #56765b;background:#9ed4db;box-shadow:0 12px 35px #0005}.scene canvas{display:block;width:100%;height:100%;touch-action:none}.move-pad{position:absolute;z-index:8;left:12px;bottom:12px;display:flex;gap:7px}.move-pad button{width:46px;height:46px;padding:0;border-radius:50%;background:#17352bd9;color:#fff;border:1px solid #d5e7c5;font-size:20px;box-shadow:none}.scene-hint{position:absolute;right:9px;top:9px;z-index:8;background:#172b24d9;padding:7px 9px;border-radius:9px;font-size:10px}
 .sun{position:absolute;right:22px;top:18px;width:43px;height:43px;background:#ffe28a;border-radius:50%;box-shadow:0 0 35px #fff2a6}
 .cloud{position:absolute;top:34px;left:25px;font-size:26px;opacity:.8}
 .ground{position:absolute;bottom:0;left:0;right:0;height:64%;background:#87ad70;clip-path:polygon(0 12%,100% 0,100% 100%,0 100%)}
@@ -44,15 +44,11 @@ button.secondary{background:#dce8d4;box-shadow:0 3px 0 #8ca58a}button:active{tra
 footer{text-align:center;color:#a8b8a7;font-size:10px;padding:2px}
 </style></head>
 <body><main class="app">
-<header><div><div class="brand">🍋 SIFIRDAN ZİRVEYE</div><div class="sub">Mahalle esnafı demo · Sürüm 0.1</div></div><button class="secondary" id="soundBtn">🔊 Ses: Kapalı</button></header>
+<header><div><div class="brand">🍋 SIFIRDAN ZİRVEYE</div><div class="sub">3D mahalle simülasyonu · Sürüm 0.3</div></div><button class="secondary" id="soundBtn">🔊 Ses: Kapalı</button></header>
 <section class="stats"><div class="stat"><small>💰 KASA</small><b id="cash">₺1.000</b></div><div class="stat"><small>🏪 İŞLETME</small><b id="business">Limoncu</b></div><div class="stat"><small>🛍️ SATIŞ</small><b id="sales">0</b></div></section>
-<section class="scene" id="scene" aria-label="Mahalle haritası">
-<div class="sun"></div><div class="cloud">☁️</div><div class="ground"></div><div class="road"></div>
-<div class="shop" id="barber" data-shop="Berber"><div class="roof"></div><div class="front">BERBER<div class="door"></div></div></div>
-<div class="shop" id="lemon" data-shop="Limoncu"><div class="roof"></div><div class="front">🍋 LİMONCU<div class="door"></div></div></div>
-<div class="shop" id="market" data-shop="Bakkal"><div class="roof"></div><div class="front">🛒 BAKKAL<div class="door"></div></div></div>
-<div class="shop" id="cafe" data-shop="Kafe"><div class="roof"></div><div class="front">☕ KAFE<div class="door"></div></div></div>
-<div class="scene-label">📍 Çınar Mahallesi · Dükkanlara dokun</div>
+<section class="scene" id="scene" aria-label="3 boyutlu mahalle">
+<div class="scene-hint" id="sceneHint">3D MAHALLE · Dükkâna dokun</div>
+<div class="move-pad"><button id="upBtn" aria-label="İleri">↑</button><button id="leftBtn" aria-label="Sol">←</button><button id="downBtn" aria-label="Geri">↓</button><button id="rightBtn" aria-label="Sağ">→</button></div>
 </section>
 <div class="actions"><button id="sell">🍋 Limonata sat · +₺100</button><button class="secondary" id="upgrade">🧃 Tezgâhı geliştir · ₺500</button></div>
 <section class="panel"><div class="row"><h3>💬 Mahallede bugün</h3><span class="muted" id="day">1. gün</span></div><div class="feed" id="feed">Esnaf: “Buyur abi, buz gibi limonata!”<br>Müşteri: “Fiyatı da buz gibi mi?”</div></section>
@@ -67,25 +63,147 @@ let state={cash:1000,sales:0,day:1,level:0,feed:[],last:Date.now()};
 try{state={...state,...JSON.parse(localStorage.getItem('sz-save')||'{}')}}catch(e){}
 const shops={Limoncu:{cost:0,desc:'Senin dükkânın. Limonata satıp sermaye biriktir.',line:'Esnaf: “Limon taze, muhabbet bedava… limonata ücretli!”'},Bakkal:{cost:350,desc:'Bakkaldan bardak ve şeker al. Mahallede veresiye defteri de var!',line:'Bakkal: “Veresiye defteri doldu, sayfayı mı büyütsek?”'},Berber:{cost:180,desc:'Berberden bakım hizmeti al. Esnafın dili de makası da keskin.',line:'Berber: “Abi saçtan alayım mı, dertten mi?”'},Kafe:{cost:220,desc:'Kafede soluklan, mahalle dedikodularını dinle.',line:'Kafeci: “Kahve sade, hesap biraz karışık.”'}};
 let chars=[];
+let audioCtx=null, musicTimer=null, musicOn=false, musicStep=0;
+function audioReady(){
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC)return false;
+  if(!audioCtx)audioCtx=new AC();
+  if(audioCtx.state==='suspended')audioCtx.resume();
+  return true;
+}
+function tone(freq,duration,when=0,type='sine',volume=.035){
+  if(!audioCtx)return;
+  const osc=audioCtx.createOscillator(), gain=audioCtx.createGain();
+  osc.type=type;osc.frequency.setValueAtTime(freq,audioCtx.currentTime+when);
+  gain.gain.setValueAtTime(.0001,audioCtx.currentTime+when);
+  gain.gain.exponentialRampToValueAtTime(volume,audioCtx.currentTime+when+.035);
+  gain.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+when+duration);
+  osc.connect(gain);gain.connect(audioCtx.destination);
+  osc.start(audioCtx.currentTime+when);osc.stop(audioCtx.currentTime+when+duration+.04);
+}
+function saleSound(){
+  if(!audioReady())return;
+  tone(660,.22,0,'sine',.045);tone(880,.28,.10,'sine',.04);tone(1108,.34,.20,'sine',.035);
+}
+const melody=[261.63,329.63,392,329.63,293.66,349.23,440,349.23,220,261.63,329.63,261.63,246.94,293.66,369.99,293.66];
+function musicTick(){
+  if(!musicOn||!audioReady())return;
+  const f=melody[musicStep%melody.length];
+  tone(f,1.25,0,'sine',.012);
+  if(musicStep%4===0){tone(f/2,2,0,'sine',.009);tone(f*1.5,1.5,.08,'sine',.006)}
+  musicStep++;
+}
+function setMusic(on){
+  musicOn=on;
+  if(on){audioReady();musicTick();if(musicTimer)clearInterval(musicTimer);musicTimer=setInterval(musicTick,1250);$('soundBtn').textContent='🎵 Müzik: Açık'}
+  else{if(musicTimer)clearInterval(musicTimer);musicTimer=null;$('soundBtn').textContent='🔇 Müzik: Kapalı'}
+}
 function save(){localStorage.setItem('sz-save',JSON.stringify(state))}
 function money(n){return '₺'+Math.floor(n).toLocaleString('tr-TR')}
 function log(s){state.feed.unshift(s);state.feed=state.feed.slice(0,9);$('feed').innerHTML=state.feed.map(x=>'• '+x).join('<br>');save()}
 function render(){$('cash').textContent=money(state.cash);$('sales').textContent=state.sales;$('day').textContent=state.day+'. gün';$('business').textContent=['Limoncu','Soğuk içim','Bakkal','Berber','Market'][Math.min(state.level,4)];$('upgrade').textContent=state.level===0?'🧃 Tezgâhı geliştir · ₺500':state.level===1?'🏪 Yeni dükkân aç · ₺1.200':'🏬 İşletmeyi büyüt · ₺2.000';$('feed').innerHTML=state.feed.map(x=>'• '+x).join('<br>')||'Mahalle yeni güne hazırlanıyor.'}
 function bubble(el,msg){let b=document.createElement('div');b.className='bubble';b.textContent=msg;let r=el.getBoundingClientRect(),s=$('scene').getBoundingClientRect();b.style.left=Math.max(3,Math.min(s.width-170,r.left-s.left-55))+'px';b.style.top=Math.max(3,r.top-s.top-34)+'px';$('scene').appendChild(b);setTimeout(()=>b.remove(),2600)}
-function sell(){let earn=100+state.level*45;state.cash+=earn;state.sales++;state.day+=state.sales%4===0?1:0;log('Satış tamam! +'+money(earn)+' kasaya girdi.');let c=chars[Math.floor(Math.random()*chars.length)];if(c){bubble(c.el,['Müşteri: “Oh, içim açıldı!”','Esnaf: “Bereket versin, sıradaki gelsin!”','Müşteri: “Bir tane daha alayım, evdekiler de nasiplensin.”'][Math.floor(Math.random()*3)])}render()}
+function sell(){let earn=100+state.level*45;state.cash+=earn;state.sales++;state.day+=state.sales%4===0?1:0;saleSound();log('Satış tamam! +'+money(earn)+' kasaya girdi.');let c=chars[Math.floor(Math.random()*chars.length)];if(c){bubble(c.el,['Müşteri: “Oh, içim açıldı!”','Esnaf: “Bereket versin, sıradaki gelsin!”','Müşteri: “Bir tane daha alayım, evdekiler de nasiplensin.”'][Math.floor(Math.random()*3)])}render()}
 $('sell').onclick=sell;
 $('upgrade').onclick=()=>{let cost=[500,1200,2000][Math.min(state.level,2)];if(state.cash<cost){log('Esnaf: “Önce kasayı dolduralım patron!”');return}state.cash-=cost;state.level++;log('Hayırlı olsun! İşletmen büyüdü. Yeni kazanç: '+money(100+state.level*45)+' / satış.');render()};
 function openModal(title,txt,actionText,fn){$('modalTitle').textContent=title;$('modalText').textContent=txt;$('modalAction').textContent=actionText;$('modalAction').onclick=()=>{fn&&fn();$('overlay').style.display='none'};$('overlay').style.display='flex'}
 $('close').onclick=()=>$('overlay').style.display='none';
-document.querySelectorAll('.shop').forEach(el=>el.onclick=()=>{let n=el.dataset.shop,s=shops[n];bubble(el,s.line);openModal('🏪 '+n,s.desc,n==='Limoncu'?'Satış yap':'Alışveriş yap',()=>{if(n==='Limoncu')sell();else{let c=s.cost;if(state.cash<c){log(n+': “Patron, kasada para yok galiba.”');return}state.cash-=c;log(n+' işletmesinden alışveriş yaptın. -'+money(c));render()}})});
+window.openShop3D=(n)=>{let s=shops[n];openModal('🏪 '+n,s.desc,n==='Limoncu'?'Satış yap':'Alışveriş yap',()=>{if(n==='Limoncu')sell();else{let c=s.cost;if(state.cash<c){log(n+': “Patron, kasada para yok galiba.”');return}state.cash-=c;log(n+' işletmesinden alışveriş yaptın. -'+money(c));render()}})};
 $('tradeBtn').onclick=()=>openModal('🤝 Esnaf alışverişi','Bakkaldan malzeme ₺350, berberden hizmet ₺180 veya kafeden mola ₺220. Mahalle esnafına destek ol!','Bakkaldan al',()=>{if(state.cash>=350){state.cash-=350;log('Bakkaldan malzeme aldın. Bakkal: “Yine bekleriz patron!”');render()}else log('Bakkal: “Cüzdanı evde mi unuttun abi?”')});
 $('mapBtn').onclick=()=>openModal('🗺️ Çınar Mahallesi','Haritada 4 bağımsız işletme var. Dükkânlara dokunarak sahiplerinin yorumlarını dinle ve alışveriş yap.','Gezmeye devam',()=>{});
 $('goalBtn').onclick=()=>openModal('🏆 İlk hedefin','10 satış yap, kasanı ₺2.000 üzerine çıkar ve tezgâhını geliştir. Sonraki sürümde yeni işletme seviyeleri açılacak.','Anlaşıldı',()=>{});
-let names=['Müşteri','Çırak','Komşu esnaf','Pazarlıkçı abi','Mahalle sakini'],lines=['Müşteri: “Abi indirim yok mu, tanıdık sayılırız!”','Çırak: “Patron, limonları saydım; biri kaçmış.”','Komşu esnaf: “Bugün işler nasıl, siftah yaptın mı?”','Pazarlıkçı: “İki alırsam bir gülücük bedava mı?”','Mahalle sakini: “Bu sokakta herkes birbirini tanır!”'];
-function spawn(i){let el=document.createElement('div');el.className='character';el.style.setProperty('--shirt',['#e85e4f','#4c8cc9','#e5b64b','#a878bd'][i%4]);el.innerHTML='<div class="head"></div><div class="body"></div><div class="legs"></div>';$('scene').appendChild(el);let c={el,x:8+Math.random()*75,y:55+Math.random()*25};chars.push(c);move(c);setInterval(()=>move(c),3200+Math.random()*2500);setTimeout(()=>bubble(el,lines[i%lines.length]),900+i*550);el.onclick=()=>bubble(el,lines[Math.floor(Math.random()*lines.length)])}
-function move(c){c.x=5+Math.random()*82;c.y=55+Math.random()*31;c.el.style.left=c.x+'%';c.el.style.top=c.y+'%';c.el.style.transform=Math.random()>.5?'scaleX(1)':'scaleX(-1)'}
-for(let i=0;i<5;i++)spawn(i);
-setInterval(()=>{let c=chars[Math.floor(Math.random()*chars.length)];if(c)bubble(c.el,lines[Math.floor(Math.random()*lines.length)])},6500);
-$('soundBtn').onclick=()=>{$('soundBtn').textContent='🔇 Ses: Kapalı';log('Esnaf: “Sessiz sakin çalışalım, bereketi bol olsun.”')};
-render();if(!state.feed.length){log('Esnaf: “Buyur abi, limonata buz gibi!”');log('Müşteri: “Fiyatı da buz gibi mi?”')}\nif('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}\n})();
-</script></body></html>
+let names=['Müşteri','Çırak','Komşu esnaf','Pazarlıkçı abi','Mahalle sakini'];
+let lines=['Müşteri: “Abi indirim yok mu, tanıdık sayılırız!”','Çırak: “Patron, limonları saydım; biri kaçmış.”','Komşu esnaf: “Bugün işler nasıl, siftah yaptın mı?”','Pazarlıkçı: “İki alırsam bir gülücük bedava mı?”','Mahalle sakini: “Bu sokakta herkes birbirini tanır!”'];
+$('soundBtn').onclick=()=>{setMusic(!musicOn);log(musicOn?'🎶 Rahatlatıcı mahalle müziği başladı.':'🔇 Müzik kapatıldı. Satış sesi de kapalı.');};
+render();if(!state.feed.length){log('Esnaf: “Buyur abi, limonata buz gibi!”');log('Müşteri: “Fiyatı da buz gibi mi?”')}
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
+})();
+</script>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const host=document.getElementById('scene'), hint=document.getElementById('sceneHint');
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0x9ed4db); scene.fog=new THREE.Fog(0x9ed4db,19,38);
+const camera=new THREE.PerspectiveCamera(48,1,.1,100); camera.position.set(0,10,13);
+const renderer=new THREE.WebGLRenderer({antialias:true}); renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap; host.prepend(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xe8f8ff,0x60734a,2));
+const sun=new THREE.DirectionalLight(0xfff0ce,2.5); sun.position.set(-6,12,8); sun.castShadow=true; scene.add(sun);
+const mat=(color,roughness=.85)=>new THREE.MeshStandardMaterial({color,roughness});
+const grass=mat(0x75a96b), road=mat(0x666e6b), cream=mat(0xf4d79b), wood=mat(0x79523a), glass= new THREE.MeshStandardMaterial({color:0x8ed1d9,roughness:.2,metalness:.1});
+function box(parent,x,y,z,w,h,d,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+box(scene,0,-.22,0,26,.35,22,grass); box(scene,0,-.015,2,26,.08,4,road);
+for(let x=-11;x<=11;x+=2)box(scene,x,.04,2,.9,.025,.09,mat(0xe9dfb7));
+const shopData=[
+ {name:'Limoncu',x:-6,z:-4,color:0xe2a52e},
+ {name:'Bakkal',x:6,z:-4,color:0x5a9d6b},
+ {name:'Berber',x:-6,z:5,color:0xd39a9a},
+ {name:'Kafe',x:6,z:5,color:0xb77a4d}
+];
+const shopMeshes=[];
+function makeShop(data){
+ const g=new THREE.Group();g.position.set(data.x,0,data.z);scene.add(g);
+ box(g,0,1.1,0,3.8,2.2,2.5,mat(data.color));
+ box(g,0,2.35,0,4.2,.35,2.9,mat(0x6a4631));
+ const roof=box(g,0,2.75,0,4.5,.45,3.1,mat(data.name==='Limoncu'?0xd94e3f:0x754b32));roof.rotation.z=.05;
+ box(g,-.85,1.05,1.27,.85,1.7,.08,glass); box(g,.8,.85,1.3,.8,1.7,.12,wood);
+ const sign=box(g,0,2.0,1.34,2.1,.45,.12,mat(0xffedc2));
+ const label=document.createElement('canvas');label.width=512;label.height=128;const ctx=label.getContext('2d');ctx.fillStyle='#fff0c7';ctx.fillRect(0,0,512,128);ctx.fillStyle='#253b2c';ctx.font='bold 58px sans-serif';ctx.textAlign='center';ctx.fillText(data.name.toLocaleUpperCase('tr-TR'),256,84);
+ const tex=new THREE.CanvasTexture(label);const sm=new THREE.Mesh(new THREE.PlaneGeometry(2.05,.48),new THREE.MeshBasicMaterial({map:tex}));sm.position.set(0,2.0,1.42);g.add(sm);
+ const awn=box(g,0,1.95,1.65,3.9,.2,.75,mat(data.name==='Limoncu'?0xe94d3f:0xf0d5a2));awn.rotation.x=-.08;
+ shopMeshes.push({mesh:g,data});return g;
+}
+shopData.forEach(makeShop);
+function makePerson(x,z,shirt=0xe45b49,scale=1){
+ const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+ const skin=mat(0xd99b6c), cloth=mat(shirt), pants=mat(0x334052), shoe=mat(0x262b2d);
+ const body=new THREE.Mesh(new THREE.CapsuleGeometry(.27,.55,4,8),cloth);body.position.y=1.05;body.castShadow=true;g.add(body);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.25,16,12),skin);head.position.y=1.68;head.castShadow=true;g.add(head);
+ const hair=new THREE.Mesh(new THREE.SphereGeometry(.255,16,8,0,Math.PI*2,0,Math.PI/2),mat(0x29221e));hair.position.y=1.78;g.add(hair);
+ const arms=[],legs=[];
+ for(const side of [-1,1]){
+  const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.095,.48,4,6),skin);arm.position.set(side*.36,1.1,0);arm.rotation.z=side*.18;g.add(arm);arms.push(arm);
+  const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.12,.48,4,6),pants);leg.position.set(side*.14,.42,0);g.add(leg);legs.push(leg);
+  const foot=box(g,side*.14,.12,.09,.2,.18,.36,shoe);
+ }
+ g.scale.setScalar(scale);return {group:g,arms,legs,step:Math.random()*6};
+}
+const player=makePerson(0,0,0x315fba,1.13);let mode='street',target=null,move={x:0,z:0},last=performance.now(),nearShop=null;
+const npcs=Array.from({length:6},(_,i)=>{const p=makePerson(-8+i*2.7,1+(i%2)*2,[0xe85e4f,0x4c8cc9,0xe5b64b,0xa878bd][i%4],.82);p.dest=new THREE.Vector3((Math.random()-.5)*15,0,(Math.random()-.5)*12);p.timer=1+i*.4;return p});
+const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
+function resize(){const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(host);resize();
+function faceMove(p,dx,dz,t){p.group.rotation.y=Math.atan2(dx,dz);p.step+=t*9;for(let i=0;i<2;i++){p.legs[i].rotation.x=Math.sin(p.step+i*Math.PI)*.65;p.arms[i].rotation.x=-p.legs[i].rotation.x*.65}}
+function enterShop(data){
+ mode='inside';target=data;hint.textContent=data.name+' · İçeridesin · Çıkış için kapıya dokun';
+ scene.clear();scene.background=new THREE.Color(0xd8c49d);scene.fog=new THREE.Fog(0xd8c49d,18,30);
+ scene.add(new THREE.HemisphereLight(0xfff0d9,0x6c503b,2));const lamp=new THREE.PointLight(0xffdfaa,35,16);lamp.position.set(0,5,0);scene.add(lamp);
+ box(scene,0,-.2,0,14,.4,12,mat(0x9c7652));box(scene,0,3,-6,14,6,.3,mat(0xe8d7b8));box(scene,-7,3,0,.3,6,12,mat(0xe8d7b8));box(scene,7,3,0,.3,6,12,mat(0xe8d7b8));
+ box(scene,0,6,0,14,.25,12,mat(0x6d533d));
+ const counter=box(scene,0,1,-2,5,1.2,1.2,mat(data.name==='Limoncu'?0xe2a52e:0x79523a));
+ for(let i=0;i<4;i++){const shelf=box(scene,-4+i*2.5,2.1,-5,.9,2.8,.5,mat(0x79523a));for(let j=0;j<3;j++)box(scene,-4+i*2.5,1.2+j*.65,-4.7,.35,.42,.35,mat([0xe2a52e,0x69a6bd,0x8eb56a,0xd18d8d][(i+j)%4]));}
+ const desk=makePerson(0,0,0x315fba,1.05);player.group=desk.group;player.legs=desk.legs;player.arms=desk.arms;
+ player.group.position.set(0,0,3.4);camera.position.set(0,7,11);camera.lookAt(0,1,0);
+ const door=box(scene,0,1.2,5.6,2,2.4,.2,mat(0x67452e));door.userData.exit=true;
+}
+function leaveShop(){mode='street';target=null;hint.textContent='3D MAHALLE · Dükkâna dokun';location.reload()}
+function interact(data){if(window.openShop3D)window.openShop3D(data.name)}
+function pick(e){const r=renderer.domElement.getBoundingClientRect();pointer.x=((e.clientX-r.left)/r.width)*2-1;pointer.y=-((e.clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(scene.children,true);if(!hits.length)return;
+ let obj=hits[0].object;while(obj.parent&&obj.parent!==scene)obj=obj.parent;
+ if(mode==='inside'){leaveShop();return}
+ const found=shopMeshes.find(s=>s.mesh===obj||s.mesh.children.includes(obj));if(found){target=found.data;const dest=new THREE.Vector3(found.data.x,0,found.data.z+2.4);player.group.userData.dest=dest;player.group.userData.shop=found.data;hint.textContent=found.data.name+' dükkânına gidiyorsun…';}
+}
+renderer.domElement.addEventListener('pointerdown',pick);
+function setDir(x,z){move.x=x;move.z=z}
+[['upBtn',0,-1],['downBtn',0,1],['leftBtn',-1,0],['rightBtn',1,0]].forEach(([id,x,z])=>{const el=document.getElementById(id);el.addEventListener('pointerdown',e=>{e.preventDefault();setDir(x,z)});['pointerup','pointerleave','pointercancel'].forEach(ev=>el.addEventListener(ev,()=>setDir(0,0)))});
+window.addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='w')setDir(0,-1);if(e.key==='ArrowDown'||e.key==='s')setDir(0,1);if(e.key==='ArrowLeft'||e.key==='a')setDir(-1,0);if(e.key==='ArrowRight'||e.key==='d')setDir(1,0)});
+window.addEventListener('keyup',()=>setDir(0,0));
+function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.05);last=now;
+ if(mode==='street'){
+  const dest=player.group.userData.dest;
+  if(dest){const dx=dest.x-player.group.position.x,dz=dest.z-player.group.position.z,dist=Math.hypot(dx,dz);if(dist>.18){const step=Math.min(dist,3.2*dt);player.group.position.x+=dx/dist*step;player.group.position.z+=dz/dist*step;faceMove(player,dx,dz,dt)}else{player.group.userData.dest=null;const sh=player.group.userData.shop;player.group.userData.shop=null;if(sh){enterShop(sh);interact(sh)}}}
+  else if(move.x||move.z){player.group.position.x+=move.x*3*dt;player.group.position.z+=move.z*3*dt;player.group.position.x=THREE.MathUtils.clamp(player.group.position.x,-11,11);player.group.position.z=THREE.MathUtils.clamp(player.group.position.z,-8,9);faceMove(player,move.x,move.z,dt)}
+  npcs.forEach(p=>{p.timer-=dt;if(p.timer<=0){p.dest.set((Math.random()-.5)*17,0,(Math.random()-.5)*13);p.timer=2+Math.random()*4}const dx=p.dest.x-p.group.position.x,dz=p.dest.z-p.group.position.z,d=Math.hypot(dx,dz);if(d>.2){p.group.position.x+=dx/d*dt*.9;p.group.position.z+=dz/d*dt*.9;faceMove(p,dx,dz,dt)}});
+  camera.position.lerp(new THREE.Vector3(player.group.position.x,10,player.group.position.z+12),.045);camera.lookAt(player.group.position.x,0,player.group.position.z);
+ }else camera.lookAt(0,1,0);
+ renderer.render(scene,camera)}
+requestAnimationFrame(animate);
+</script>
+</body></html>
